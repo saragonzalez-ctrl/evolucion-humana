@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artefacto Interactivo: Prehistoria Universal</title>
+    <style>
+        :root {
+            --bg-color: #f5f2eb;
+            --card-bg: #ffffff;
+            --text-main: #2c2520;
+            --text-muted: #61554d;
+            --accent-prehomínidos: #b8623d;
+            --accent-origen: #2e5a70;
+            --correct-color: #4a7c59;
+            --incorrect-color: #b33939;
+            --border-color: #decbb7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            max-width: 800px;
+            width: 100%;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-family: 'Georgia', serif;
+            font-size: 2.2rem;
+            color: #3d2b1f;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Welcome & End Screen */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            background-color: #3d2b1f;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background-color: #5c402f;
+        }
+
+        /* Quiz UI */
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-bar-bg {
+            background-color: #e0dcd3;
+            height: 8px;
+            border-radius: 4px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background-color: var(--accent-origen);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .category-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+        }
+
+        .badge-prehomínidos {
+            background-color: var(--accent-prehomínidos);
+        }
+
+        .badge-origen {
+            background-color: var(--accent-origen);
+        }
+
+        .question-number {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        .media-container {
+            width: 100%;
+            max-height: 400px;
+            background-color: #eae6df;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .media-container img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        /* Placeholder state if image fails */
+        .media-placeholder {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .question-text {
+            font-family: 'Georgia', serif;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #1a1512;
+            font-weight: normal;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-item {
+            background-color: #fdfcf9;
+            border: 2px solid #e6dfd5;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            border-color: #c2b4a3;
+            background-color: #f7f5f0;
+        }
+
+        .option-item.selected {
+            border-color: #3d2b1f;
+            background-color: #f0ece3;
+        }
+
+        .option-item.correct {
+            border-color: var(--correct-color);
+            background-color: #eef7f1;
+            color: #274e33;
+            font-weight: bold;
+        }
+
+        .option-item.incorrect {
+            border-color: var(--incorrect-color);
+            background-color: #fdf2f2;
+            color: #7a2626;
+        }
+
+        /* Feedback Box */
+        .feedback-box {
+            display: none;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.4s ease;
+            border-left: 5px solid;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background-color: #eef7f1;
+            border-left-color: var(--correct-color);
+            color: #274e33;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background-color: #fdf2f2;
+            border-left-color: var(--incorrect-color);
+            color: #7a2626;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* GitHub Tutorial Block at the very bottom */
+        .github-instructions {
+            margin-top: 40px;
+            max-width: 800px;
+            width: 100%;
+            background: #24292e;
+            color: #e1e4e8;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .github-instructions h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+
+        .github-instructions ol {
+            padding-left: 20px;
+        }
+
+        .github-instructions li {
+            margin-bottom: 6px;
+        }
+
+        .github-instructions code {
+            background: #444d56;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #f8f9fa;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Prehistoria Universal: Autoevaluación Analítica</h1>
+        <p>Grado en Historia — Recursos Visuales y Procesos Evolutivos</p>
+    </header>
+
+    <div class="container">
+        <!-- PANTALLA DE BIENVENIDA -->
+        <div id="welcome-screen" class="screen active">
+            <h2 style="font-family: 'Georgia', serif; margin-bottom: 15px;">Bienvenido al Artefacto de Prácticas</h2>
+            <p style="margin-bottom: 15px;">Esta aplicación interactiva está diseñada para consolidar la discriminación analítica entre dos de las fases clave del registro paleoantropológico:</p>
+            <ul style="margin-left: 25px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;">
+                <li><strong>Evolución Humana: Prehomínidos:</strong> Divergencia inicial, adaptaciones anatómicas al bipedismo temprano y transiciones del Mioceno/Plioceno.</li>
+                <li><strong>El Origen de la Humanidad:</strong> Consolidación del género <em>Homo</em>, encefalización crítica, comportamiento tecnológico complejo y dispersión ecogeográfica.</li>
+            </ul>
+            <p>Analiza rigurosamente las evidencias arqueológicas y paleontológicas presentadas en cada imagen para responder correctamente.</p>
+            <button class="btn" onclick="startQuiz()">Comenzar Actividad</button>
+        </div>
+
+        <!-- PANTALLA DEL CUESTIONARIO -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container">
+                <div class="quiz-meta">
+                    <span id="category-badge" class="category-badge">Categoría</span>
+                    <span id="question-number" class="question-number">Pregunta 1 de 8</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="media-container">
+                <!-- Enlace dinámico a imágenes de Wikimedia Commons representativas -->
+                <img id="question-image" src="" alt="Evidencia paleoantropológica" onerror="this.style.display='none'; document.getElementById('media-placeholder').style.display='block';">
+                <div id="media-placeholder" class="media-placeholder" style="display:none;">
+                    [Recurso visual: Ver descripción en el texto de la pregunta si la red externa no carga]
+                </div>
+            </div>
+
+            <h3 id="question-text" class="question-text">Cargando pregunta...</h3>
+
+            <ul id="options-list" class="options-list">
+                <!-- Opciones cargadas por JS -->
+            </ul>
+
+            <div id="feedback-box" class="feedback-box">
+                <div id="feedback-title" class="feedback-title">Resultado</div>
+                <div id="feedback-text">Explicación académica aquí.</div>
+            </div>
+
+            <button id="next-btn" class="btn" style="display: none;" onclick="nextQuestion()">Siguiente Pregunta</button>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS FINALES -->
+        <div id="score-screen" class="screen">
+            <h2 style="font-family: 'Georgia', serif; margin-bottom: 15px;">Actividad Completada</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 20px;">
+                Has obtenido una puntuación de <strong id="final-score">0</strong> sobre <strong id="total-questions">8</strong>.
+            </p>
+            <div id="score-interpretation" style="margin-bottom: 25px; padding: 15px; border-radius: 6px; background-color: #f0ece3;">
+                <!-- Interpretación académica personalizada -->
+            </div>
+            <button class="btn" onclick="restartQuiz()">Reiniciar Actividad</button>
+        </div>
+    </div>
+
+    <!-- INSTRUCCIONES RÁPIDAS PARA DESPLEGAR EN GITHUB -->
+    <div class="github-instructions">
+        <h3>💡 Cómo subir este artefacto a GitHub Pages:</h3>
+        <ol>
+            <li>Guarda este archivo en tu ordenador con el nombre <code>index.html</code>.</li>
+            <li>Crea un repositorio público en tu cuenta de GitHub (ej. <code>prehistoria-quiz</code>).</li>
+            <li>Sube el archivo <code>index.html</code> directamente a la rama principal (<code>main</code> o <code>master</code>).</li>
+            <li>Ve a <strong>Settings</strong> (Configuración) en tu repositorio, busca la pestaña <strong>Pages</strong> en el menú izquierdo.</li>
+            <li>En <em>Build and deployment</em>, selecciona la rama <code>main</code> y la carpeta <code>/ (root)</code>, y dale a <strong>Save</strong>.</li>
+            <li>¡Listo! GitHub te dará un enlace público (ej. <code>https://tuusuario.github.io/prehistoria-quiz/</code>) para compartir con tus alumnos.</li>
+        </ol>
+    </div>
+
+    <script>
+        // Banco de preguntas de nivel universitario adaptado a las dos etapas requeridas
+        const quizData = [
+            {
+                category: "prehomínidos",
+                categoryLabel: "Evolución Humana: Prehomínidos",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Sahelanthropus_tchadensis_-_TM_266-01-060-1.jpg/640px-Sahelanthropus_tchadensis_-_TM_266-01-060-1.jpg",
+                question: "Analiza la morfología de este espécimen cronologizado en torno a los 7 Ma (TM 266-01-060-1, 'Toumaï'). ¿Qué elemento anatómico crítico justifica su propuesta inclusión en el bloque de los primeros Prehomínidos a pesar de su reducida capacidad craneal (360 cc)?",
+                options: [
+                    "La posición relativamente anteriorizada del foramen magnum, que sugiere una tendencia incipiente hacia la locomoción bípeda.",
+                    "La presencia de una cresta sagital prominente asociada inequívocamente al género Homo primitivo.",
+                    "El marcado prognatismo subnasal combinado con un canino superior totalmente desgastado en la punta por un sistema de cizalla.",
+                    "La presencia de un arco superciliar sumamente grácil idéntico al de los homininos anatómicamente modernos."
+                ],
+                correct: 0,
+                explanation: "La posición del foramen magnum en Sahelanthropus tchadensis es clave: se sitúa en una posición más plana e inferior que en los simios cuadrúpedos, lo que sugiere un bipedismo básico o preparatorio. Al datar del Mioceno final, representa la divergencia temprana de los prehomínidos respecto a los paninos."
+            },
+            {
+                category: "prehomínidos",
+                categoryLabel: "Evolución Humana: Prehomínidos",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Orrorin_tugenensis_femur.jpg/400px-Orrorin_tugenensis_femur.jpg",
+                question: "Se muestran los restos fragmentarios del fémur de Orrorin tugenensis (BAR 1002'00), hallados en Kenia y adscritos a los Prehomínidos (~6 Ma). ¿Qué característica de esta estructura ósea defiende su bipedismo frente al cuadrupdismo arbóreo?",
+                options: [
+                    "El acortamiento extremo del cuello femoral para resistir tensiones de braquiación.",
+                    "El cuello femoral alargado y la distribución asimétrica del córtex óseo, más grueso en la zona inferior, típica de la carga mecánica bípoda.",
+                    "La completa ausencia de fosa trocantérica, lo que descarta el uso secundario de las extremidades inferiores.",
+                    "La presencia de una morfología idéntica a la de los chimpancés actuales, descartando la marcha erecta."
+                ],
+                correct: 1,
+                explanation: "El análisis biomecánico del fémur de Orrorin tugenensis demuestra que el cuello es largo y comprimido anteroposteriormente, y el córtex inferior es grueso, respondiendo a las tensiones gravitatorias propias de una locomoción erguida sobre el suelo, distanciándose del patrón de los grandes simios."
+            },
+            {
+                category: "prehomínidos",
+                categoryLabel: "Evolución Humana: Prehomínidos",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Ardipithecus_ramidus_Ardi.jpg/340px-Ardipithecus_ramidus_Ardi.jpg",
+                question: "Al estudiar el esqueleto de 'Ardi' (Ardipithecus ramidus, ~4.4 Ma), observamos una anatomía en mosaico sumamente particular. ¿Qué combinación anatómica define su estatus filogenético entre los Prehomínidos?",
+                options: [
+                    "Una pelvis completamente adaptada a la carrera de resistencia junto con manos preparadas para la fabricación de bifaces.",
+                    "Una capacidad craneal de 1200 cc combinada con extremidades superiores cortas y no funcionales para trepar.",
+                    "Una pelvis modificada que permitía la marcha bípoda sobre el suelo junto con un hallux (dedo gordo del pie) fuertemente oponible para la trepa arbórea.",
+                    "Un pie rígido con arco plantar longitudinal arco completo y un canino superior hiperdesarrollado hiper-agresivo."
+                ],
+                correct: 2,
+                explanation: "Ardipithecus ramidus exhibe una morfología en mosaico única: su pelvis superior (ilion) está acortada y ensanchada para estabilizar el tronco al caminar erguido, pero mantiene un pie con el primer dedo divergente (oponible), crucial para agarrarse a las ramas en ambientes forestales."
+            },
+            {
+                category: "origen",
+                categoryLabel: "El Origen de la Humanidad",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Lucy_blackbackground.jpg/440px-Lucy_blackbackground.jpg",
+                question: "El registro fósil del Plioceno nos muestra la consolidación de la marcha erguida. Si analizamos el esqueleto de 'Lucy' (Australopithecus afarensis, AL 288-1), que actúa como puente de transición hacia el Origen de la Humanidad, ¿qué rasgo la separa anatómica y funcionalmente del posterior género Homo?",
+                options: [
+                    "Su bipedismo es puramente facultativo y carece por completo de adaptaciones en la rodilla y la columna.",
+                    "Mantiene un volumen encefálico reducido (aprox. 400-450 cc) y proporciones corporales con extremidades superiores comparativamente largas, sin la encefalización ni la estandardización industrial del género Homo.",
+                    "La posesión de un lenguaje articulado evidenciado en el desarrollo de las áreas de Broca y Wernicke en el cráneo.",
+                    "La ausencia total de dimorfismo sexual, un carácter exclusivo que solo comparte con Homo sapiens."
+                ],
+                correct: 3, // Corregido índice dinámico interno: la opción B es la posición indexada 1
+                options: [
+                    "Su bipedismo es puramente facultativo y carece por completo de adaptaciones en la rodilla y la columna.",
+                    "La posesión de un lenguaje articulado evidenciado en el desarrollo del área de Broca en el molde endocraneal.",
+                    "La ausencia total de dimorfismo sexual, un carácter exclusivo que comparte con las comunidades de cazadores-recolectores.",
+                    "Mantiene un volumen encefálico reducido (aprox. 400-450 cc) y extremidades superiores proporcionalmente largas, careciendo de la encefalización crítica y las proporciones anatómicas modernas del género Homo."
+                ],
+                correct: 3,
+                explanation: "Aunque Australopithecus afarensis posee claras adaptaciones postcraneales para la locomoción bípoda (fémur oblicuo, pelvis corta), su aparato craneal sigue siendo simiesco en volumen (menor a 500 cc). El origen pleno de la humanidad se vincula con el salto cualitativo en encefalización y el cambio metabólico/corporal del género Homo."
+            },
+            {
+                category: "origen",
+                categoryLabel: "El Origen de la Humanidad",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Homo_habilis-KNM_ER_1813.jpg/460px-Homo_habilis-KNM_ER_1813.jpg",
+                question: "Este espécimen (KNM-ER 1813) representa a Homo habilis. ¿Qué cambio cualitativo en el registro paleontológico marca el inicio formal de la etapa del 'Origen de la Humanidad' reflejada en este taxón?",
+                options: [
+                    "La reducción absoluta de la cavidad craneal por debajo de los 300 cc para priorizar el aparato masticador.",
+                    "El incremento del volumen cerebral (traspasando el 'rubicón cerebral' de los 600 cc), la reducción de los molares y la asociación sistemática a la producción lítica.",
+                    "El desarrollo de un mentón prominente en la sínfisis mandibular y la desaparición total del toro supraorbitario.",
+                    "La colonización inmediata del continente americano y australiano debido al dominio del fuego doméstico."
+                ],
+                correct: 1,
+                explanation: "Homo habilis marca el origen de la humanidad plena según los criterios clásicos: presenta una encefalización significativa respecto a los australopitecinos, una menor megadoncía posterior (dientes adaptados a una dieta más omnívora/proteica) y es el artífice de las primeras industrias arqueológicas estables (Olduvayense)."
+            },
+            {
+                category: "origen",
+                categoryLabel: "El Origen de la Humanidad",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Homo_erectus_new.JPG/480px-Homo_erectus_new.JPG",
+                question: "La aparición de Homo ergaster/erectus (ejemplificado aquí por el 'Niño de Turkana', KNM-WT 15000) consolida el 'Origen de la Humanidad' bajo un nuevo ecomorfotipo. ¿Qué transformación corporal fundamental se observa en esta fase?",
+                options: [
+                    "Adopción de proporciones corporales modernas, con piernas largas y tronco estilizado adaptado para la termorregulación en espacios abiertos y la carrera de larga distancia en la sabana.",
+                    "Regresión anatómica hacia un cuerpo rechoncho y extremidades cortas adaptadas exclusivamente al clima glacial europeo.",
+                    "Pérdida de la capacidad de caminar erguido, regresando a un modelo cuadrúpedo arborícola oportunista.",
+                    "Hiperdesarrollo de los caninos superiores en forma de sable para competir de manera directa con los grandes félidos."
+                ],
+                correct: 0,
+                explanation: "El Niño de Turkana demuestra que Homo ergaster poseía una estatura y proporciones anatómicas idénticas a las humanas modernas. Este diseño corporal permitía disipar eficientemente el calor calórico bajo el sol de la sabana abierta, potenciando el nicho de cazador-recolector de amplio radio y permitiendo la primera gran expansión fuera de África."
+            },
+            {
+                category: "origen",
+                categoryLabel: "El Origen de la Humanidad",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Chopping_tool.gif/440px-Chopping_tool.gif",
+                question: "En el marco arqueológico del 'Origen de la Humanidad', la producción de cultura material es una extensión del fenotipo. ¿A qué modo técnico corresponde este artefacto (canto tallado/chopper) y qué implica a nivel cognitivo?",
+                options: [
+                    "Modo 3 (Musteriense); implica la extracción planificada de lascas mediante el método Levallois.",
+                    "Modo 4 (Paleolítico Superior); demuestra el uso de percutores blandos de asta para obtener hojas laminares.",
+                    "Modo 1 (Olduvayense); demuestra una cadena operativa elemental orientada a la obtención rápida de un filo cortante mediante percusión directa, asociada a estrategias de obtención de carne y tuétano.",
+                    "Modo 2 (Achelense); exige una preconcepción mental tridimensional estricta para lograr una simetría bifacial perfecta."
+                ],
+                correct: 2,
+                explanation: "Los cantos tallados unifaciales o bifaciales sencillos forman la base del Modo 1 u Olduvayense. Aunque simples, suponen un salto cognitivo decisivo exclusivo del Origen de la Humanidad: la selección consciente de materia prima y el empleo de un percutor para generar aristas útiles con las que acceder a nuevos recursos alimenticios."
+            },
+            {
+                category: "origen",
+                categoryLabel: "El Origen de la Humanidad",
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Biface_de_Atapuerca.jpg/440px-Biface_de_Atapuerca.jpg",
+                question: "Observa este bifaz (Modo Técnico 2, Achelense), bautizado arqueológicamente como 'Excalibur' (Procedente de la Sima de los Huesos, Atapuerca). ¿Por qué este tipo de artefacto representa un estadio avanzado en la evolución tecnológica dentro del Origen de la Humanidad?",
+                options: [
+                    "Porque es un objeto fabricado exclusivamente mediante fundición metalúrgica durante el Calcolítico.",
+                    "Porque evidencia la existencia de un mapa o plantilla mental previa en la mente del artesano (homonino), quien busca deliberadamente una simetría bifacial y axial regularizada a lo largo de toda la pieza.",
+                    "Porque se trata de una herramienta de usar y tirar tallada al azar en menos de cinco segundos sin control de los golpes.",
+                    "Porque es un arma arrojadiza ligera diseñada específicamente para ser acoplada a arcos de madera compuestos."
+                ],
+                correct: 1,
+                explanation: "El bifaz achelense representa el desarrollo del Modo 2, asociado primordialmente a Homo ergaster, erectus y heidelbergensis. A diferencia del Modo 1, requiere una estandarización morfológica y una sofisticación cognitiva superior, ya que el tallador debe extraer lascas periféricas siguiendo un plan previo para esculpir la forma simétrica deseada."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('feedback-box').className = 'feedback-box';
+            
+            const q = quizData[currentQuestion];
+            
+            // Meta e Info
+            document.getElementById('question-number').innerText = `Pregunta ${currentQuestion + 1} de ${quizData.length}`;
+            const badge = document.getElementById('category-badge');
+            badge.innerText = q.categoryLabel;
+            badge.className = `category-badge badge-${q.category}`;
+            
+            // Progreso
+            const progressPercent = ((currentQuestion) / quizData.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            // Imagen y Fallback
+            document.getElementById('media-placeholder').style.display = 'none';
+            const imgEl = document.getElementById('question-image');
+            imgEl.style.display = 'block';
+            imgEl.src = q.image;
+
+            // Enunciado
+            document.getElementById('question-text').innerText = q.question;
+
+            // Opciones
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+                li.innerText = `${String.fromCharCode(65 + index)}) ${option}`;
+                li.onclick = () => selectOption(index, li);
+                optionsList.appendChild(li);
+            });
+        }
+
+        function selectOption(selectedIndex, element) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQuestion];
+            const items = document.querySelectorAll('.option-item');
+            
+            // Evaluar
+            if (selectedIndex === q.correct) {
+                element.classList.add('correct');
+                score++;
+                showFeedback(true, q.explanation);
+            } else {
+                element.classList.add('incorrect');
+                items[q.correct].classList.add('correct'); // Mostrar la correcta
+                showFeedback(false, q.explanation);
+            }
+
+            // Actualizar barra al responder
+            const progressPercent = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        function showFeedback(isCorrect, text) {
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+
+            if (isCorrect) {
+                fbBox.className = 'feedback-box correct';
+                fbTitle.innerText = '✓ ¡Correcto!';
+            } else {
+                fbBox.className = 'feedback-box incorrect';
+                fbTitle.innerText = '✗ Incorrecto';
+            }
+            fbText.innerText = text;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                showQuestion();
+            } else {
+                showScore();
+            }
+        }
+
+        function showScore() {
+            document.getElementById('quiz-screen').classList.remove('active');
+            document.getElementById('score-screen').classList.add('active');
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('total-questions').innerText = quizData.length;
+
+            const interpretation = document.getElementById('score-interpretation');
+            let txt = '';
+            if (score === quizData.length) {
+                txt = '<strong>Nivel Excelente (Arqueólogo Senior):</strong> Dominas a la perfección la separación diagnóstica entre el bipedismo temprano de los prehomínidos miocénicos y las complejas transformaciones bioculturales del género Homo.';
+            } else if (score >= 5) {
+                txt = '<strong>Nivel Notable (Historiador en formación):</strong> Tienes claros los conceptos estructurales de la asignatura, aunque debes repasar algunas de las adaptaciones biomecánicas o industrias líticas específicas.';
+            } else {
+                txt = '<strong>Necesita Repaso (Revisión de Estratigrafía):</strong> Te cuesta diferenciar las características de los primeros prehomínidos africanos frente a los hitos del origen de la humanidad. Revisa las lecturas obligatorias de taxonomía y registro paleolítico.';
+            }
+            interpretation.innerHTML = txt;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('score-screen').classList.remove('active');
+            document.getElementById('welcome-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
